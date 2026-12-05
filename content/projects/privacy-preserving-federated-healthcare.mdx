@@ -1,0 +1,87 @@
+---
+slug: "privacy-preserving-federated-healthcare"
+repo: "privacy-preserving-federated-healthcare"
+title: "Privacy-Preserving Federated Learning for Healthcare"
+summary: "Decentralized diagnostic training across 4 simulated hospital silos with FedAvg and SISA exact machine unlearning."
+domain: "Federated Learning"
+stack: ["PyTorch", "Flower (flwr)", "Python", "scikit-learn", "NumPy"]
+highlight: "Zero raw-data transfer across 4 hospital clients with SISA exact unlearning"
+year: 2026
+status: "Completed"
+featured: true
+order: 1
+repoUrl: "https://github.com/Archit512"
+---
+
+## Problem Statement
+
+Healthcare institutions hold sensitive diagnostic records that cannot be centralized due to patient privacy constraints and regulatory boundaries. Standard centralized training requires pooling patient rows onto a single server, creating a single point of data exposure and making post-hoc "right to be forgotten" deletion requests computationally prohibitive.
+
+This system trains a shared cardiovascular risk classifier across four isolated hospital clients using **Flower (`flwr`)** and **PyTorch** on the **Kaggle CDC Heart Disease Health Indicators** dataset—keeping raw patient records strictly on-premise while supporting **SISA (Sharded, Isolated, Sliced, and Aggregated)** exact machine unlearning.
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    H1["Hospital Silo 1\n(Local Shards & Slices)"] -->|Model Updates w1| S["Flower Aggregation Server\n(FedAvg Coordinator)"]
+    H2["Hospital Silo 2\n(Local Shards & Slices)"] -->|Model Updates w2| S
+    H3["Hospital Silo 3\n(Local Shards & Slices)"] -->|Model Updates w3| S
+    H4["Hospital Silo 4\n(Local Shards & Slices)"] -->|Model Updates w4| S
+    S -->|Global Weights w_t+1| H1
+    S -->|Global Weights w_t+1| H2
+    S -->|Global Weights w_t+1| H3
+    S -->|Global Weights w_t+1| H4
+```
+
+## Aggregation Objective
+
+At communication round $t$, each participating hospital client $k \in \{1, \dots, K\}$ performs local stochastic gradient descent on its private dataset $\mathcal{D}_k$ of size $n_k = \vert{}\mathcal{D}_k\vert{}$, transmitting only parameter updates to the coordinator. The server computes the **FedAvg** global update:
+
+$$\mathbf{w}_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} \, \mathbf{w}_{t+1}^{(k)}, \qquad n = \sum_{k=1}^{K} n_k$$
+
+## Client Training & Unlearning Boundary
+
+Each hospital partitions its local data into disjoint SISA shards and sequential slices so that revoking a patient's records only requires retraining from the affected slice onward within a single shard rather than restarting full federated training:
+
+```python
+import flwr as fl
+import torch
+from torch.utils.data import DataLoader
+
+class HospitalClient(fl.client.NumPyClient):
+    def __init__(self, model: torch.nn.Module, train_loader: DataLoader, device: torch.device):
+        self.model = model
+        self.train_loader = train_loader
+        self.device = device
+
+    def get_parameters(self, config: dict[str, str]):
+        return [val.detach().cpu().numpy() for _, val in self.model.state_dict().items()]
+
+    def fit(self, parameters, config):
+        state_dict = {
+            k: torch.tensor(v, device=self.device)
+            for k, v in zip(self.model.state_dict().keys(), parameters)
+        }
+        self.model.load_state_dict(state_dict, strict=True)
+        self.model.train()
+
+        optimizer = torch.optim.AdamW(self.model.parameters(), lr=1e-3)
+        criterion = torch.nn.BCEWithLogitsLoss()
+
+        for features, labels in self.train_loader:
+            features, labels = features.to(self.device), labels.float().to(self.device)
+            optimizer.zero_grad()
+            loss = criterion(self.model(features).squeeze(-1), labels)
+            loss.backward()
+            optimizer.step()
+
+        return self.get_parameters({}), len(self.train_loader.dataset), {}
+```
+
+## Key Engineering Decisions
+
+| Design Choice | Implementation | Trade-off |
+| :--- | :--- | :--- |
+| **Communication Protocol** | Flower gRPC client-server orchestration | Clean separation of local PyTorch loops from round coordination |
+| **Privacy Boundary** | Zero raw feature vectors leave client processes | Higher communication overhead vs. centralized mini-batching |
+| **Exact Unlearning** | SISA shard/slice checkpointing per client | Faster targeted deletion at the cost of extra local checkpoint storage |
