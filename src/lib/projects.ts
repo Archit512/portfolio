@@ -248,7 +248,7 @@ export async function loadProjects(): Promise<LoadedProjects> {
         liveUrl: o.fm.liveUrl ?? validUrl(repo.homepage),
         paperUrl: o.fm.paperUrl ?? null,
         source: "merged",
-        hasLocalOverride: true,
+        hasLocalOverride: o.body.length > 0,
         stars: repo.stargazers_count,
         lastUpdated: repo.pushed_at ?? repo.created_at,
         mdxSource:
