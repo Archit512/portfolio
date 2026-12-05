@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useKeyboardNavigation } from "@/hooks/useKeyboardNavigation";
 import type { SyncMeta, UnifiedProject } from "@/lib/schemas";
 import { formatDateTimeUtc } from "@/lib/utils";
+import { PortfolioChat } from "./PortfolioChat";
 import { ProjectDrawer } from "./ProjectDrawer";
 import { ProjectFilters } from "./ProjectFilters";
 import { ProjectsTable, type SortKey, type SortState } from "./ProjectsTable";
@@ -217,6 +218,7 @@ export function PortfolioWorkspace({ projects, bodies, syncMeta }: PortfolioWork
         onNext={onNext}
         onClose={closeProject}
       />
+      <PortfolioChat projects={projects} />
     </>
   );
 }

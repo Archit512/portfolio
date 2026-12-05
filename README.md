@@ -70,6 +70,10 @@ Invalid frontmatter fails the build with a message naming the file and field.
 
 Put your PDF at `public/resume.pdf`. The header's **Resume** button opens it in a new tab.
 
+## Local portfolio chat
+
+The **Ask locally** chat retrieves relevant passages from the project metadata and README content, then generates an answer in the browser with WebGPU. No chat API is used, and questions are not sent to a server. The first model load downloads about 1.6 GB of weights and caches them in the browser; it requires a compatible WebGPU device and may use significant memory.
+
 ## Keyboard shortcuts
 
 `⌘K` / `Ctrl+K` search · `↑` `↓` move row · `Enter` open · `[` `]` previous/next in the drawer · `Esc` close.
