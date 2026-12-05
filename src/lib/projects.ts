@@ -217,6 +217,12 @@ export async function loadProjects(): Promise<LoadedProjects> {
   ]);
 
   const repoByName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
+  const readmes = await Promise.all(repos.map((repo) => fetchReadme(repo.name)));
+  const readmeByRepo = new Map(
+    repos.map(
+      (repo, index) => [repo.name.toLowerCase(), readmes[index] ?? null] as const,
+    ),
+  );
   const matchedRepoNames = new Set<string>();
   const usedSlugs = new Set(overrides.map((o) => o.slug));
   const projects: UnifiedProject[] = [];
@@ -224,6 +230,7 @@ export async function loadProjects(): Promise<LoadedProjects> {
   for (const o of overrides) {
     const repo = repoByName.get(o.fm.repo.toLowerCase());
     if (repo) {
+      const readme = readmeByRepo.get(repo.name.toLowerCase());
       matchedRepoNames.add(repo.name.toLowerCase());
       projects.push({
         slug: o.slug,
@@ -244,7 +251,11 @@ export async function loadProjects(): Promise<LoadedProjects> {
         hasLocalOverride: true,
         stars: repo.stargazers_count,
         lastUpdated: repo.pushed_at ?? repo.created_at,
-        mdxSource: o.body,
+        mdxSource:
+          o.body ||
+          (readme?.trim()
+            ? readme
+            : `# ${o.fm.title}\n\n${o.fm.summary}\n\nThis repository has no README yet. Open it on [GitHub](${repo.html_url}).`),
       });
     } else {
       projects.push({
@@ -274,9 +285,14 @@ export async function loadProjects(): Promise<LoadedProjects> {
   const unmatched = repos.filter(
     (r) => !matchedRepoNames.has(r.name.toLowerCase()),
   );
-  const readmes = await Promise.all(unmatched.map((r) => fetchReadme(r.name)));
-  unmatched.forEach((repo, i) => {
-    projects.push(deriveFromRepo(repo, readmes[i] ?? null, usedSlugs));
+  unmatched.forEach((repo) => {
+    projects.push(
+      deriveFromRepo(
+        repo,
+        readmeByRepo.get(repo.name.toLowerCase()) ?? null,
+        usedSlugs,
+      ),
+    );
   });
 
   projects.sort(sortProjects);
