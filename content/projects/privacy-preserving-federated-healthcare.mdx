@@ -11,6 +11,9 @@ status: "Completed"
 featured: true
 order: 1
 repoUrl: "https://github.com/Archit512/Federated-learning"
+storyTitle: "Teaching hospitals to learn together"
+tagline: "One heart-disease risk model, trained across four simulated hospitals that never share their records."
+stats: [{ value: "4", label: "simulated hospital nodes" }, { value: "0", label: "raw patient records shared" }]
 ---
 
 ## Problem Statement
@@ -37,7 +40,9 @@ flowchart LR
 
 At communication round $t$, each participating hospital client $k \in \{1, \dots, K\}$ performs local stochastic gradient descent on its private dataset $\mathcal{D}_k$ of size $n_k = \vert{}\mathcal{D}_k\vert{}$, transmitting only parameter updates to the coordinator. The server computes the **FedAvg** global update:
 
-$$\mathbf{w}_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} \, \mathbf{w}_{t+1}^{(k)}, \qquad n = \sum_{k=1}^{K} n_k$$
+$$
+\mathbf{w}_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} \, \mathbf{w}_{t+1}^{(k)}, \qquad n = \sum_{k=1}^{K} n_k
+$$
 
 ## Client Training & Unlearning Boundary
 
@@ -85,3 +90,7 @@ class HospitalClient(fl.client.NumPyClient):
 | **Communication Protocol** | Flower gRPC client-server orchestration | Clean separation of local PyTorch loops from round coordination |
 | **Privacy Boundary** | Zero raw feature vectors leave client processes | Higher communication overhead vs. centralized mini-batching |
 | **Exact Unlearning** | SISA shard/slice checkpointing per client | Faster targeted deletion at the cost of extra local checkpoint storage |
+
+## What Came Out Of It
+
+The work led to a federated learning framework optimized for non-IID data distributions, which is currently under review for publication.

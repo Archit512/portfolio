@@ -47,6 +47,10 @@ export const ProjectOverrideFrontmatterSchema = z.object({
   repoUrl: z.string().url().optional(),
   liveUrl: z.string().url().optional(),
   paperUrl: z.string().url().optional(),
+  /** Optional storytelling extras for the homepage and project page. */
+  storyTitle: z.string().min(1).optional(),
+  tagline: z.string().min(1).optional(),
+  stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
 });
 export type ProjectOverrideFrontmatter = z.infer<
   typeof ProjectOverrideFrontmatterSchema
@@ -72,6 +76,11 @@ export const UnifiedProjectSchema = z.object({
   stars: z.number().nullable(),
   lastUpdated: z.string(),
   mdxSource: z.string(),
+  /** "md" for GitHub READMEs, whose raw HTML is not valid MDX. */
+  bodyFormat: z.enum(["md", "mdx"]),
+  storyTitle: z.string().nullable(),
+  tagline: z.string().nullable(),
+  stats: z.array(z.object({ value: z.string(), label: z.string() })),
 });
 export type UnifiedProject = z.infer<typeof UnifiedProjectSchema>;
 

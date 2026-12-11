@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { PortfolioChat } from "@/components/PortfolioChat";
 import { siteConfig } from "@/config/site";
+import { loadProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
@@ -14,24 +15,21 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} · Engineering Projects`,
+  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#09090B" },
-    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
-  ],
-};
+export const viewport: Viewport = { themeColor: "#FBFBF9" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { projects } = await loadProjects();
+
   return (
-    <html lang="en" suppressHydrationWarning className={cn(inter.variable, jetbrainsMono.variable)}>
-      <body className="flex min-h-screen flex-col bg-canvas font-sans text-fg antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          {children}
-        </ThemeProvider>
+    <html lang="en" className={cn(sourceSerif.variable, jetbrainsMono.variable)}>
+      <body className="min-h-screen bg-canvas font-serif text-fg antialiased">
+        {children}
+        {/* Lives in the layout so a loaded model survives page changes. */}
+        <PortfolioChat projects={projects} />
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import type { MLCEngine } from "@mlc-ai/web-llm";
 import { LoaderCircle, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { UnifiedProject } from "@/lib/schemas";
+import { OPEN_CHAT_EVENT } from "@/lib/chatEvents";
 import { retrievePortfolioPassages } from "@/lib/portfolioRag";
 
 interface PortfolioChatProps {
@@ -46,6 +47,12 @@ export function PortfolioChat({ projects }: PortfolioChatProps) {
   const engineRef = useRef<MLCEngine | null>(null);
   const modelLoadingRef = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener(OPEN_CHAT_EVENT, openChat);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, openChat);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -206,7 +213,7 @@ export function PortfolioChat({ projects }: PortfolioChatProps) {
           className="fixed bottom-5 right-5 z-30 inline-flex h-11 items-center gap-2 rounded-full border border-strong bg-surface px-4 text-sm font-medium text-fg shadow-lg transition-colors hover:bg-elevated focus-visible:outline-offset-4"
         >
           <MessageCircle className="h-4 w-4 text-accent" aria-hidden />
-          Ask locally
+          Ask me
         </button>
       </Dialog.Trigger>
 
@@ -247,7 +254,7 @@ export function PortfolioChat({ projects }: PortfolioChatProps) {
                   <button
                     type="button"
                     onClick={() => void loadModel()}
-                    className="mt-3 inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="mt-3 inline-flex h-9 items-center gap-2 rounded-md bg-accent px-3 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
                     {modelState === "error" ? "Retry local model" : "Load local model"}
                   </button>
@@ -267,7 +274,7 @@ export function PortfolioChat({ projects }: PortfolioChatProps) {
                 key={message.id}
                 className={
                   message.role === "user"
-                    ? "ml-8 rounded-lg bg-accent px-3 py-2.5 text-sm text-white"
+                    ? "ml-8 rounded-lg bg-accent px-3 py-2.5 text-sm text-on-accent"
                     : "mr-3 rounded-lg border border-subtle bg-elevated px-3 py-2.5 text-sm text-fg"
                 }
               >
@@ -332,7 +339,7 @@ export function PortfolioChat({ projects }: PortfolioChatProps) {
               type="submit"
               aria-label="Send question"
               disabled={modelState !== "ready" || generating || !question.trim()}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {generating ? (
                 <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />

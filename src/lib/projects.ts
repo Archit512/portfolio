@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { cache } from "react";
 import matter from "gray-matter";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
@@ -198,6 +199,10 @@ function deriveFromRepo(
       readme && readme.trim().length > 0
         ? readme
         : `# ${title}\n\n${summary}\n\nThis repository has no README yet. Open it on [GitHub](${repo.html_url}).`,
+    bodyFormat: "md",
+    storyTitle: null,
+    tagline: null,
+    stats: [],
   };
 }
 
@@ -210,7 +215,25 @@ function sortProjects(a: UnifiedProject, b: UnifiedProject): number {
   return a.title.localeCompare(b.title);
 }
 
-export async function loadProjects(): Promise<LoadedProjects> {
+function storyFields(fm: ProjectOverrideFrontmatter) {
+  return {
+    storyTitle: fm.storyTitle ?? null,
+    tagline: fm.tagline ?? null,
+    stats: fm.stats,
+  };
+}
+
+/** A local write-up wins; otherwise the repo README; otherwise the summary. */
+function overrideBody(
+  o: LocalOverride,
+  readme: string | null,
+): Pick<UnifiedProject, "mdxSource" | "bodyFormat"> {
+  if (o.body) return { mdxSource: o.body, bodyFormat: "mdx" };
+  if (readme?.trim()) return { mdxSource: readme, bodyFormat: "md" };
+  return { mdxSource: o.fm.summary, bodyFormat: "md" };
+}
+
+async function readProjects(): Promise<LoadedProjects> {
   const [{ repos, ok }, overrides] = await Promise.all([
     fetchPortfolioRepos(),
     loadLocalOverrides(),
@@ -251,11 +274,8 @@ export async function loadProjects(): Promise<LoadedProjects> {
         hasLocalOverride: o.body.length > 0,
         stars: repo.stargazers_count,
         lastUpdated: repo.pushed_at ?? repo.created_at,
-        mdxSource:
-          o.body ||
-          (readme?.trim()
-            ? readme
-            : `# ${o.fm.title}\n\n${o.fm.summary}\n\nThis repository has no README yet. Open it on [GitHub](${repo.html_url}).`),
+        ...overrideBody(o, readme ?? null),
+        ...storyFields(o.fm),
       });
     } else {
       projects.push({
@@ -277,7 +297,8 @@ export async function loadProjects(): Promise<LoadedProjects> {
         hasLocalOverride: true,
         stars: null,
         lastUpdated: o.mtime,
-        mdxSource: o.body,
+        ...overrideBody(o, o.body ? null : await fetchReadme(o.fm.repo)),
+        ...storyFields(o.fm),
       });
     }
   }
@@ -307,3 +328,6 @@ export async function loadProjects(): Promise<LoadedProjects> {
     },
   };
 }
+
+/** Cached so the layout and every page share one load per build. */
+export const loadProjects = cache(readProjects);

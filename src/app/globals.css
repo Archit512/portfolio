@@ -3,30 +3,33 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #fafafa;
+  --bg-canvas: #fbfbf9;
   --bg-surface: #ffffff;
-  --bg-elevated: #f4f4f5;
-  --border-subtle: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --text-primary: #09090b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
-  --accent: #0284c7;
-  --accent-muted: rgba(2, 132, 199, 0.1);
+  --bg-elevated: #eef1f8;
+  --border-subtle: #d9dbe1;
+  --border-strong: #b9bdc8;
+  --text-primary: #16181d;
+  --text-secondary: #555a66;
+  --text-muted: #646a76;
+  --accent: #1f4fd8;
+  --accent-muted: rgba(31, 79, 216, 0.12);
+  --on-accent: #ffffff;
   color-scheme: light;
 }
 
-.dark {
-  --bg-canvas: #09090b;
-  --bg-surface: #111113;
-  --bg-elevated: #18181b;
-  --border-subtle: #27272a;
-  --border-strong: #3f3f46;
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --accent: #38bdf8;
-  --accent-muted: rgba(56, 189, 248, 0.12);
+/* The "All projects" page. */
+.theme-terminal {
+  --bg-canvas: #0b0f0e;
+  --bg-surface: #111816;
+  --bg-elevated: #17211e;
+  --border-subtle: #24302c;
+  --border-strong: #3a4a45;
+  --text-primary: #e6f0ec;
+  --text-secondary: #93a59e;
+  --text-muted: #84968f;
+  --accent: #5ee6a8;
+  --accent-muted: rgba(94, 230, 168, 0.12);
+  --on-accent: #0b0f0e;
   color-scheme: dark;
 }
 
@@ -96,6 +99,11 @@
   margin-top: 0;
 }
 
+/* READMEs often put a rule above each heading, which already has one. */
+.prose-eng :where(hr:has(+ h2)) {
+  display: none;
+}
+
 /* ---------- Shiki / rehype-pretty-code (dual theme) ---------- */
 [data-rehype-pretty-code-figure] {
   margin: 0;
@@ -107,7 +115,7 @@
   background: transparent !important;
   border-radius: 0;
 }
-[data-rehype-pretty-code-figure] code {
+[data-rehype-pretty-code-figure] pre code {
   display: grid;
   font-family: var(--font-jetbrains), ui-monospace, monospace;
   font-size: 0.8125rem;
@@ -117,16 +125,12 @@
   padding: 0;
   min-width: max-content;
 }
-[data-rehype-pretty-code-figure] [data-line] {
+[data-rehype-pretty-code-figure] pre [data-line] {
   padding: 0 1rem;
 }
 [data-rehype-pretty-code-figure] span {
   color: var(--shiki-light);
 }
-.dark [data-rehype-pretty-code-figure] span {
-  color: var(--shiki-dark);
-}
-
 /* ---------- KaTeX ---------- */
 .katex-display {
   overflow-x: auto;

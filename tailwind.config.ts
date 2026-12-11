@@ -2,7 +2,6 @@ import type { Config } from "tailwindcss";
 import typography from "@tailwindcss/typography";
 
 const config: Config = {
-  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
@@ -17,10 +16,11 @@ const config: Config = {
         "fg-muted": "var(--text-muted)",
         accent: "var(--accent)",
         "accent-muted": "var(--accent-muted)",
+        "on-accent": "var(--on-accent)",
       },
       borderColor: { DEFAULT: "var(--border-subtle)" },
       fontFamily: {
-        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
         mono: [
           "var(--font-jetbrains)",
           "ui-monospace",

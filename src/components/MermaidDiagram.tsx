@@ -1,12 +1,10 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { useEffect, useId, useState } from "react";
 
 let renderCounter = 0;
 
 export function MermaidDiagram({ chart }: { chart: string }) {
-  const { resolvedTheme } = useTheme();
   const baseId = `mmd-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +18,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
-          theme: resolvedTheme === "light" ? "default" : "dark",
+          theme: "neutral",
           fontFamily: "ui-sans-serif, system-ui, sans-serif",
         });
         renderCounter += 1;
@@ -44,7 +42,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
     return () => {
       cancelled = true;
     };
-  }, [chart, resolvedTheme, baseId]);
+  }, [chart, baseId]);
 
   if (error) {
     return (

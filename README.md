@@ -1,8 +1,18 @@
-# Archit Goyal · Engineering Project Portfolio
+# Archit Goyal · Personal Website
 
-A dense project table with a slide-over deep-dive drawer. Project metadata is pulled from public GitHub repos tagged with the `portfolio` topic and merged with local MDX write-ups. The site is a **static export**, so it hosts for free on **GitHub Pages**.
+A personal homepage, a terminal-style list of all projects, and a story page for each project. Project data is pulled from public GitHub repos tagged with the `portfolio` topic and merged with local MDX write-ups. The site is a **static export**, so it hosts for free on **GitHub Pages**.
 
 Stack: Next.js 15 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS · Radix Dialog · Zod · MDX (GFM, KaTeX, Shiki, Mermaid).
+
+| Page | Address |
+| --- | --- |
+| Home | `/` |
+| All projects | `/projects/` |
+| One project | `/projects/<slug>/` |
+
+## Edit your personal text
+
+Everything on the homepage (headline, about, journey, toolbox, photo, interests) is in `src/config/profile.ts`. Empty parts are hidden.
 
 ## Run locally
 
@@ -36,7 +46,7 @@ Because the site is static, project data is fetched when the site is built, not 
 
 ## Add a project automatically (GitHub topic)
 
-Open any public repo you own, click the gear next to **About**, and add the topic `portfolio`. On the next build the repo appears in the table. Title, summary, domain, stack and year are derived from the repo, and its README opens in the drawer.
+Open any public repo you own, click the gear next to **About**, and add the topic `portfolio`. On the next build the repo appears in the list. Title, summary, domain, stack and year are derived from the repo, and its README becomes the project page.
 
 ## Add a technical write-up (local MDX override)
 
@@ -47,17 +57,20 @@ Create `content/projects/<slug>.mdx`. Set `repo` to the exact GitHub repo name t
 slug: "my-project"            # optional, defaults to the filename
 repo: "my-project"            # GitHub repo name
 title: "My Project"
-summary: "One-line subtitle shown in the table."
+summary: "One-line subtitle shown in the list."
 domain: "Distributed Systems"
 stack: ["Go", "gRPC", "Redis"]
 highlight: "One concrete metric or outcome"
 year: 2026
 status: "Completed"           # Active | Completed | Research | Archived
-featured: false
+featured: false                # true shows it on the homepage (first four)
 order: 2                      # optional, lower sorts first
 repoUrl: "https://github.com/Archit512/my-project"   # optional fallback
 liveUrl: "https://example.com"                        # optional
 paperUrl: "https://example.com/paper.pdf"             # optional
+storyTitle: "A headline for the story"                # optional
+tagline: "One sentence under the headline."           # optional
+stats: [{ value: "4", label: "hospital nodes" }]      # optional big numbers
 ---
 
 Your write-up. Supports GFM tables, `$inline$` and `$$block$$` LaTeX,
@@ -68,18 +81,17 @@ Invalid frontmatter fails the build with a message naming the file and field.
 
 ## Resume
 
-Put your PDF at `public/resume.pdf`. The header's **Resume** button opens it in a new tab.
+Put your PDF at `public/resume.pdf`. The homepage's **Resume** link opens it in a new tab.
 
 ## Local portfolio chat
 
-The **Ask locally** chat retrieves relevant passages from the project metadata and README content, then generates an answer in the browser with WebGPU. No chat API is used, and questions are not sent to a server. The first model load downloads about 1.6 GB of weights and caches them in the browser; it requires a compatible WebGPU device and may use significant memory.
+The **Ask me anything** chat retrieves relevant passages from the project metadata and README content, then generates an answer in the browser with WebGPU. No chat API is used, and questions are not sent to a server. The first model load downloads about 1.6 GB of weights and caches them in the browser; it requires a compatible WebGPU device and may use significant memory.
 
 ## Keyboard shortcuts
 
-`⌘K` / `Ctrl+K` search · `↑` `↓` move row · `Enter` open · `[` `]` previous/next in the drawer · `Esc` close.
+On the All projects page: `⌘K` / `Ctrl+K` search · `↑` `↓` move · `Enter` open · `Esc` clear the search.
 
 ## Notes
 
-- Deep links like `/?project=<slug>` open the drawer directly.
+- Old links like `/?project=<slug>` redirect to the project page.
 - `GITHUB_TOKEN` is optional locally. On GitHub Actions the built-in token is used automatically.
-- After your first `npm install`, commit `package-lock.json` for reproducible builds.
