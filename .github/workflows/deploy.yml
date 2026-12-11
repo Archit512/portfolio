@@ -44,6 +44,8 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           GITHUB_USERNAME: ${{ vars.PORTFOLIO_GITHUB_USERNAME || 'Archit512' }}
           GITHUB_PORTFOLIO_TOPIC: ${{ vars.PORTFOLIO_TOPIC || 'portfolio' }}
+          # Address of the chat Worker; leave the variable unset to show matching passages only.
+          NEXT_PUBLIC_CHAT_API_URL: ${{ vars.CHAT_API_URL }}
           # Built-in token: raises the API rate limit, no setup needed.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

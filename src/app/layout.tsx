@@ -4,7 +4,6 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import { PortfolioChat } from "@/components/PortfolioChat";
 import { siteConfig } from "@/config/site";
-import { loadProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
@@ -21,15 +20,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#FBFBF9" };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { projects } = await loadProjects();
-
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={cn(sourceSerif.variable, jetbrainsMono.variable)}>
       <body className="min-h-screen bg-canvas font-serif text-fg antialiased">
         {children}
         {/* Lives in the layout so a loaded model survives page changes. */}
-        <PortfolioChat projects={projects} />
+        <PortfolioChat />
       </body>
     </html>
   );

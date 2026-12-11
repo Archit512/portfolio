@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-chat",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  // Approximate limit per visitor, so one person cannot use up the day's free allowance quickly.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://archit512.github.io",
+    "KNOWLEDGE_URL": "https://archit512.github.io/knowledge.json",
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it"
+  },
+  "observability": { "enabled": false }
+}

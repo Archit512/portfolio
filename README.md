@@ -83,9 +83,33 @@ Invalid frontmatter fails the build with a message naming the file and field.
 
 Put your PDF at `public/resume.pdf`. The homepage's **Resume** link opens it in a new tab.
 
-## Local portfolio chat
+## Chat
 
-The **Ask me anything** chat retrieves relevant passages from the project metadata and README content, then generates an answer in the browser with WebGPU. No chat API is used, and questions are not sent to a server. The first model load downloads about 1.6 GB of weights and caches them in the browser; it requires a compatible WebGPU device and may use significant memory.
+**Ask me anything** answers from `/knowledge.json`, which is built from `src/config/profile.ts` and your projects.
+
+- **Online (default):** a Cloudflare Worker (`worker/`) calls a model on Workers AI. The free plan has a daily limit.
+- **Private mode:** a small model runs in the visitor's browser. Needs WebGPU.
+- **Fallback:** if neither can answer, the chat shows the matching passages.
+
+Deploy the Worker (free Cloudflare account; `login` opens your browser):
+
+```bash
+cd worker
+npx wrangler@4 login
+npx wrangler@4 deploy
+```
+
+Then add the repo variable `CHAT_API_URL` with the address `deploy` prints, and re-run the Pages workflow.
+The Worker reads `knowledge.json` from the live site, so deploy the site first.
+
+To try it locally (uses your Cloudflare allowance):
+
+```bash
+npm run build && npx serve out -l 4317
+cd worker && npx wrangler@4 dev --var ALLOWED_ORIGINS:http://127.0.0.1:4317 --var KNOWLEDGE_URL:http://127.0.0.1:4317/knowledge.json
+```
+
+and build the site with `NEXT_PUBLIC_CHAT_API_URL=http://127.0.0.1:8787`.
 
 ## Keyboard shortcuts
 

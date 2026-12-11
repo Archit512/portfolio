@@ -33,6 +33,10 @@ export const profile = {
     { label: "Tools", items: "Git, AWS, AirSim, Agisoft Metashape" },
   ],
 
+  /** Used by the chat. */
+  coursework:
+    "Data Structures and Algorithms, Machine Learning, Artificial Intelligence, Database Management Systems, Operating Systems, Object-Oriented Programming",
+
   beyond: {
     text: "",
     /** Files in public/, each with a short description for screen readers. */
